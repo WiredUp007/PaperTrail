@@ -1,0 +1,11 @@
+label = "Energy"
+from_year = 2022
+to_year = 2026
+
+# Each query is added to the shared filter in papertrail/openalex.py.
+queries = [
+  # Smart grids, social acceptance of renewables, energy law and policy
+  "primary_topic.id:T10603|T12503|T13758",
+  # Blockchain papers, only where they are about energy
+  "primary_topic.id:T10270,title_and_abstract.search:energy|electricity|microgrid",
+]

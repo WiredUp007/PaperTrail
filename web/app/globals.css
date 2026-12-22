@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #ffffff;
+  --ink: #16324f;
+  --quiet: #56697c;
+  --marker: #ffd84d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10263c;
+    --ink: #eaf1f7;
+    --quiet: #a3b6c8;
+    --marker: #8a6d00;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-marker: var(--marker);
+  --font-sans: var(--font-schibsted);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The question is written over a highlighter stroke. */
+.question {
+  background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 38% no-repeat;
+}

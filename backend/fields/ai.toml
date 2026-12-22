@@ -1,0 +1,5 @@
+label = "AI"
+from_year = 2022
+to_year = 2026
+
+queries = ["primary_topic.id:T10286|T12072|T12535"]
