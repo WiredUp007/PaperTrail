@@ -19,6 +19,8 @@ export type SearchOutcome =
   | { status: "not-ready" }
   | { status: "failed" };
 
+const CACHE_SECONDS = 60 * 60;
+
 export async function searchPapers(question: string): Promise<SearchOutcome> {
   // Search when a visitor asks, never while Next.js prepares the page ahead of time.
   await connection();
@@ -30,7 +32,11 @@ export async function searchPapers(question: string): Promise<SearchOutcome> {
   url.searchParams.set("q", question);
 
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(30_000),
+      // Repeated searches are answered from a cache. Failed ones are never stored.
+      next: { revalidate: CACHE_SECONDS },
+    });
     if (response.status === 503) return { status: "not-ready" };
     if (!response.ok) throw new Error(`Search API returned ${response.status}`);
     const body: { results: { paper: Paper }[] } = await response.json();
