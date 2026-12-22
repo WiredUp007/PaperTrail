@@ -83,7 +83,7 @@ def test_keyword_search_matches_other_forms_of_a_word(index):
 
 
 def test_hybrid_search_returns_whole_papers(index):
-    results = index.search("electricity for households", fake_embedder())
+    results = index.search("solar power for households", fake_embedder())
 
     assert results[0].paper == PAPERS[0]
     assert len(results) == 3
