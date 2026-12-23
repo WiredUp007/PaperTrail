@@ -22,7 +22,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
 async function Search({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { q } = await searchParams;
-  const question = (typeof q === "string" ? q : "").trim();
+  const question = (typeof q === "string" ? q : "").trim().replace(/\s+/g, " ");
 
   return (
     <>
