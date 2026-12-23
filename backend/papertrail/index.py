@@ -19,7 +19,10 @@ MEANING = "meaning"
 KEYWORDS = "keywords"
 # Qdrant computes these keyword vectors itself.
 KEYWORD_MODEL = "qdrant/bm25"
-BATCH_SIZE = 64
+# Large, because the free AI Gateway tier limits requests a minute far more than text.
+EMBED_SIZE = 1000
+# Smaller, because Qdrant limits the size of one request.
+STORE_SIZE = 250
 # How many papers each ranking contributes before the two are merged.
 CANDIDATES = 100
 
@@ -68,24 +71,23 @@ class PaperIndex:
     def add(self, papers: Iterable[Paper], embedder: Embedder) -> Iterator[int]:
         """Index papers, skipping those already present. Yields the running total handled."""
         handled = 0
-        for batch in batched(papers, BATCH_SIZE):
+        for batch in batched(papers, EMBED_SIZE):
             ids = {_point_id(paper): paper for paper in batch}
             present = self.client.retrieve(self.collection, list(ids), with_payload=False)
             for point in present:
                 ids.pop(str(point.id))
             if ids:
                 vectors = embedder.embed([paper.text for paper in ids.values()])
-                self.client.upsert(
-                    self.collection,
-                    [
-                        models.PointStruct(
-                            id=id_,
-                            vector={MEANING: vector, KEYWORDS: _keywords(paper.text)},
-                            payload=paper.model_dump(),
-                        )
-                        for (id_, paper), vector in zip(ids.items(), vectors, strict=True)
-                    ],
-                )
+                points = [
+                    models.PointStruct(
+                        id=id_,
+                        vector={MEANING: vector, KEYWORDS: _keywords(paper.text)},
+                        payload=paper.model_dump(),
+                    )
+                    for (id_, paper), vector in zip(ids.items(), vectors, strict=True)
+                ]
+                for part in batched(points, STORE_SIZE):
+                    self.client.upsert(self.collection, list(part))
             handled += len(batch)
             yield handled
 
