@@ -78,13 +78,21 @@ async function Results({ question }: { question: string }) {
     return <Message>No papers matched. Try describing the idea another way.</Message>;
   }
   return (
-    <ol className="mt-14 space-y-10">
-      {outcome.papers.map((paper) => (
-        <li key={paper.id}>
-          <Result paper={paper} />
-        </li>
-      ))}
-    </ol>
+    <>
+      {outcome.keywordsOnly && (
+        <Message>
+          Search by meaning is busy, so these papers only match your words. Try again in a minute for
+          better results.
+        </Message>
+      )}
+      <ol className="mt-14 space-y-10">
+        {outcome.papers.map((paper) => (
+          <li key={paper.id}>
+            <Result paper={paper} />
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
