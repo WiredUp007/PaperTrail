@@ -2,11 +2,9 @@ import argparse
 from itertools import chain, islice
 from pathlib import Path
 
-from qdrant_client import QdrantClient
-
 from papertrail.config import Settings
 from papertrail.embeddings import Embedder
-from papertrail.index import PaperIndex
+from papertrail.index import PaperIndex, connect
 from papertrail.openalex import OpenAlex, load_fields
 from papertrail.papers import deduplicate, read_papers, write_papers
 
@@ -75,7 +73,7 @@ def run_search(args: argparse.Namespace, settings: Settings) -> None:
 def _index(args: argparse.Namespace, settings: Settings) -> PaperIndex:
     if not settings.qdrant_url:
         raise SystemExit("Set QDRANT_URL first. See the README.")
-    client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key, timeout=60)
+    client = connect(settings.qdrant_url, settings.qdrant_api_key, timeout=60)
     return PaperIndex(client, args.collection or settings.qdrant_collection)
 
 
