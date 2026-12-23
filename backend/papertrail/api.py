@@ -3,11 +3,10 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel
-from qdrant_client import QdrantClient
 
 from papertrail.config import Settings
 from papertrail.embeddings import Embedder
-from papertrail.index import Mode, PaperIndex, Result
+from papertrail.index import Mode, PaperIndex, Result, connect
 
 app = FastAPI(title="PaperTrail")
 
@@ -33,7 +32,7 @@ def get_index() -> PaperIndex | None:
     settings = get_settings()
     if not settings.qdrant_url:
         return None
-    client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key, timeout=20)
+    client = connect(settings.qdrant_url, settings.qdrant_api_key, timeout=20)
     return PaperIndex(client, settings.qdrant_collection)
 
 

@@ -31,6 +31,11 @@ class Result(BaseModel):
     score: float
 
 
+def connect(url: str, api_key: str | None, timeout: int) -> QdrantClient:
+    # Without port=None the client adds 6333 to a URL that has no port, which some networks block.
+    return QdrantClient(url=url, port=None, api_key=api_key, timeout=timeout)
+
+
 class PaperIndex:
     def __init__(self, client: QdrantClient, collection: str):
         self.client = client
