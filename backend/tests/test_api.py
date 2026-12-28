@@ -1,3 +1,4 @@
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -33,3 +34,17 @@ def test_uses_the_token_vercel_sends():
 
     assert api.get_embedder(settings, "from-vercel").token == "from-vercel"
     assert api.get_embedder(settings, None) is None
+
+
+def test_reports_when_meaning_search_is_unavailable(client):
+    class BusyIndex:
+        def count(self):
+            return 1
+
+        def search(self, *args, **kwargs):
+            raise httpx.ConnectError("busy")
+
+    api.app.dependency_overrides[api.get_index] = BusyIndex
+    api.app.dependency_overrides[api.get_embedder] = lambda: object()
+
+    assert client.get("/search", params={"q": "battery sharing"}).status_code == 502

@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel
 
@@ -69,5 +70,9 @@ def search(
         raise HTTPException(503, "No papers are loaded yet")
     if embedder is None and mode != "keywords":
         raise HTTPException(503, "Meaning search is not configured")
-    results = index.search(q, embedder, limit=limit, field=field, mode=mode)
+    try:
+        results = index.search(q, embedder, limit=limit, field=field, mode=mode)
+    except httpx.HTTPError as error:
+        # Only the embedder uses httpx errors. Callers can still search by keywords.
+        raise HTTPException(502, "Meaning search is unavailable") from error
     return SearchResponse(question=q, results=results)
